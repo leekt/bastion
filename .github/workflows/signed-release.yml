@@ -21,7 +21,6 @@ jobs:
     timeout-minutes: 90
     env:
       BASTION_RELEASE_OUTPUT_DIR: ${{ github.workspace }}/dist/release
-      BASTION_RELEASE_DERIVED_DATA_PATH: ${{ runner.temp }}/bastion-release-derived-data
       BASTION_NOTARY_PROFILE: bastion-ci-notary
       BASTION_EXPECTED_TEAM_ID: ${{ vars.BASTION_EXPECTED_TEAM_ID || '926A27BQ7W' }}
       BASTION_RELEASE_DOWNLOAD_BASE_URL: ${{ vars.BASTION_RELEASE_DOWNLOAD_BASE_URL }}
@@ -116,6 +115,9 @@ jobs:
         shell: bash
         env:
           BASTION_RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+          # runner is not a valid context in jobs.<job_id>.env; using it there
+          # makes GitHub reject the workflow file before any job starts.
+          BASTION_RELEASE_DERIVED_DATA_PATH: ${{ runner.temp }}/bastion-release-derived-data
         run: ./scripts/release-ci.sh
 
       - name: Upload workflow artifacts
